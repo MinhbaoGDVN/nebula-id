@@ -1,0 +1,27 @@
+{
+  "name": "nebula-id",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "api/index.js",
+  "scripts": {
+    "check": "node --check src/server.js && node --check src/db.js && node --check src/crypto.js && node --check api/index.js",
+    ,
+    "migrate": "node scripts/migrate.js",
+    "client": "node scripts/create-client.js",
+    "dev": "node src/server.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "argon2": "^0.41.1",
+    "cookie-parser": "^1.4.7",
+    "cors": "^2.8.5",
+    "express": "^4.21.2",
+    "express-rate-limit": "^7.5.0",
+    "helmet": "^8.0.0",
+    "otplib": "^12.0.1",
+    "pg": "^8.13.1"
+  }
+}

@@ -1,49 +1,30 @@
 # Nebula ID
 
-Trang đăng nhập kiểu OAuth với xác thực 2 bước (TOTP, RFC 6238).
+Dịch vụ đăng nhập tập trung: đăng ký, đăng nhập, xác thực 2 bước (TOTP) và OAuth 2.0 (Authorization Code + PKCE) cho các website khác.
 
-## Tính năng
-- Đăng nhập bằng email và mật khẩu, băm bằng PBKDF2-SHA256 (310.000 vòng, muối ngẫu nhiên)
-- Xác thực 2 bước bằng ứng dụng như Google Authenticator, Authy, 1Password
-- Chống dùng lại mã OTP, khóa tạm 60 giây sau 5 lần nhập sai
-- Màn hình cấp quyền kiểu OAuth, quên mật khẩu, trang quản lý tài khoản
-- Giao diện sáng/tối, tương thích điện thoại
+Chạy trên **Vercel** (miễn phí) với cơ sở dữ liệu **Neon** (PostgreSQL miễn phí).
 
-## Chạy thử
-Không cần cài đặt. Mở `public/index.html` trong trình duyệt, hoặc:
-
-```bash
-npx serve public
-```
+Hướng dẫn đầy đủ từng bước: [docs/HUONG-DAN.md](docs/HUONG-DAN.md)
 
 ## Cấu trúc
 ```
-public/index.html   Giao diện (bản demo, chạy hoàn toàn trên trình duyệt)
-backend/            API Express: đăng ký, 2FA, OAuth 2.0 + PKCE, PostgreSQL
-.github/workflows/  CI (kiểm tra cú pháp, test) và deploy (GitHub Pages + Render)
-LICENSE             MIT
+public/          Giao diện đăng nhập (trang tĩnh)
+api/index.js     Điểm vào của Vercel Function
+src/             Express app, mã hóa, kết nối database
+scripts/         migrate.js (tạo bảng), create-client.js (đăng ký ứng dụng bên thứ ba)
+schema.sql       Cấu trúc database
+vercel.json      Định tuyến và header bảo mật
+.github/         CI và deploy tự động
 ```
 
-## Chạy backend local
+## Lệnh
 ```bash
-cd backend && cp .env.example .env   # điền các biến
-npm install && npm start
-npm test
+npm install
+npm run check    # kiểm tra cú pháp
+npm test         # test mã hóa
+npm run migrate  # tạo bảng (cần DATABASE_URL)
+npm run client   # tạo client OAuth
 ```
-
-## Lưu ý bảo mật
-Đây là bản **frontend thuần**. Dữ liệu người dùng chỉ nằm trong bộ nhớ trình duyệt, nên
-**chưa dùng cho sản phẩm thật**. Trước khi triển khai, cần:
-- Xác thực ở backend, lưu mật khẩu băm bằng Argon2 hoặc bcrypt
-- HTTPS, cookie `HttpOnly`, `Secure`, `SameSite`, chống CSRF
-- Giới hạn tần suất đăng nhập ở phía máy chủ
-- Gửi email đặt lại mật khẩu thật
-- Thay các nội dung mẫu trong mục Điều khoản và Quyền riêng tư
-
-Báo lỗi bảo mật: xem `SECURITY.md` (chưa có, hãy thêm trước khi công khai).
-
-## Đóng góp
-Mọi đóng góp đều được hoan nghênh. Vui lòng mở issue trước khi gửi pull request lớn.
 
 ## Giấy phép
-[MIT](LICENSE)
+MIT, xem [LICENSE](LICENSE).

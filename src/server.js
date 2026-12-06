@@ -6,7 +6,7 @@ import rateLimit from 'express-rate-limit';
 import argon2 from 'argon2';
 import { authenticator } from 'otplib';
 import crypto from 'node:crypto';
-import { pool, migrate } from './db.js';
+import { pool } from './db.js';
 import { encrypt, decrypt, sha256, randomToken } from './crypto.js';
 
 const app = express();
@@ -229,5 +229,8 @@ app.use((err, _req, res, _next) => {
   res.status(500).json({ error: 'server_error' });
 });
 
-migrate().then(() => app.listen(PORT, () => console.log(`Nebula ID chạy tại ${ISSUER}`)))
-  .catch(err => { console.error('Không kết nối được database', err); process.exit(1); });
+// Khi chạy local (node src/server.js) thì mở cổng; trên Vercel thì export để function gọi
+if (process.env.VERCEL !== '1' && process.argv[1] && process.argv[1].endsWith('server.js')) {
+  app.listen(PORT, () => console.log(`Nebula ID chạy tại ${ISSUER}`));
+}
+export default app;
