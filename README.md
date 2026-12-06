@@ -18,8 +18,17 @@ npx serve public
 
 ## Cấu trúc
 ```
-public/index.html   Giao diện và logic (một file, không phụ thuộc thư viện ngoài)
+public/index.html   Giao diện (bản demo, chạy hoàn toàn trên trình duyệt)
+backend/            API Express: đăng ký, 2FA, OAuth 2.0 + PKCE, PostgreSQL
+.github/workflows/  CI (kiểm tra cú pháp, test) và deploy (GitHub Pages + Render)
 LICENSE             MIT
+```
+
+## Chạy backend local
+```bash
+cd backend && cp .env.example .env   # điền các biến
+npm install && npm start
+npm test
 ```
 
 ## Lưu ý bảo mật
