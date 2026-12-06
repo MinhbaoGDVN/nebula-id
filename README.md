@@ -4,6 +4,8 @@ Dịch vụ đăng nhập tập trung: đăng ký, đăng nhập, xác thực 2 
 
 Chạy trên **Vercel** (miễn phí) với cơ sở dữ liệu **Neon** (PostgreSQL miễn phí).
 
+Tài liệu cho nhà phát triển: `/dev/docs/`
+
 Hướng dẫn đầy đủ từng bước: [docs/HUONG-DAN.md](docs/HUONG-DAN.md)
 
 ## Cấu trúc

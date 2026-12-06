@@ -8,6 +8,7 @@ import { authenticator } from 'otplib';
 import crypto from 'node:crypto';
 import { pool } from './db.js';
 import { encrypt, decrypt, sha256, randomToken } from './crypto.js';
+import { sendMail } from './mail.js';
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -154,6 +155,48 @@ app.get('/v1/me', requireSession, async (req, res) => {
   const { rows } = await pool.query('SELECT * FROM users WHERE id = $1', [req.userId]);
   if (!rows[0]) return res.status(401).json({ error: 'unauthenticated' });
   res.json({ user: publicUser(rows[0]) });
+});
+
+// ---------- Quên mật khẩu ----------
+// Luôn trả về cùng một kết quả để không lộ email nào đã đăng ký
+app.post('/v1/auth/forgot', authLimiter, async (req, res) => {
+  const email = String(req.body.email || '').trim().toLowerCase();
+  if (/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
+    const { rows } = await pool.query('SELECT id, name FROM users WHERE email = $1', [email]);
+    if (rows[0]) {
+      const token = randomToken(32);
+      await pool.query(
+        `INSERT INTO password_resets (token_hash, user_id, expires_at) VALUES ($1, $2, now() + interval '30 minutes')`,
+        [sha256(token), rows[0].id]
+      );
+      const link = `${process.env.FRONTEND_URL}/login.html?reset=${token}`;
+      await sendMail({
+        to: email,
+        subject: 'Đặt lại mật khẩu Nebula ID',
+        html: `<p>Chào ${rows[0].name},</p><p>Nhấn vào liên kết sau để đặt lại mật khẩu (hết hạn sau 30 phút):</p><p><a href="${link}">${link}</a></p><p>Nếu bạn không yêu cầu, hãy bỏ qua email này.</p>`
+      });
+    }
+  }
+  res.json({ ok: true });
+});
+
+app.post('/v1/auth/reset', authLimiter, async (req, res) => {
+  const token = String(req.body.token || '');
+  const password = String(req.body.password || '');
+  if (password.length < 12 || password.length > 256) return res.status(400).json({ error: 'weak_password' });
+  // Đánh dấu dùng một lần ngay trong một câu lệnh, tránh dùng lại token
+  const { rows } = await pool.query(
+    `UPDATE password_resets SET used = TRUE
+     WHERE token_hash = $1 AND used = FALSE AND expires_at > now() RETURNING user_id`,
+    [sha256(token)]
+  );
+  if (!rows[0]) return res.status(400).json({ error: 'invalid_token' });
+  const hash = await argon2.hash(password, { type: argon2.argon2id });
+  await pool.query(
+    'UPDATE users SET password_hash = $1, failed_logins = 0, locked_until = NULL WHERE id = $2',
+    [hash, rows[0].user_id]
+  );
+  res.json({ ok: true });
 });
 
 // ---------- OAuth 2.0 Authorization Code + PKCE ----------

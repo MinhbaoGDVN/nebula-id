@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nebula ID · Tài liệu cho nhà phát triển</title>
+<style>
+:root{--text:#1e1b2e;--muted:#6b6880;--line:#d6d9e6;--accent:#7c3aed;--code:#f5f3ff}
+body{font-family:system-ui,sans-serif;max-width:800px;margin:40px auto;padding:0 20px;line-height:1.6;color:var(--text)}
+h1{font-size:1.8rem;margin-bottom:4px}h2{font-size:1.2rem;margin-top:36px;border-bottom:1px solid var(--line);padding-bottom:6px}
+p.lead{color:var(--muted);margin-top:0}
+code,pre{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.88rem}
+code{background:var(--code);padding:2px 6px;border-radius:6px}
+pre{background:var(--code);padding:14px;border-radius:12px;overflow-x:auto;border:1px solid var(--line)}
+table{width:100%;border-collapse:collapse;font-size:.92rem;margin:12px 0}
+th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
+a{color:var(--accent)}
+.tip{background:var(--code);border-left:4px solid var(--accent);padding:10px 14px;border-radius:8px;font-size:.92rem}
+</style></head><body>
+
+<p><a href="/login.html">← Nebula ID</a></p>
+<h1>Tài liệu cho nhà phát triển</h1>
+<p class="lead">Thêm đăng nhập Nebula ID vào website hoặc ứng dụng của bạn, không cần tự xây hệ thống tài khoản.</p>
+
+<h2>Bắt đầu nhanh</h2>
+<ol>
+<li>Liên hệ quản trị viên để lấy <code>client_id</code> cho ứng dụng của bạn. Khi đăng ký, bạn cung cấp tên ứng dụng và địa chỉ callback (<code>redirect_uri</code>).</li>
+<li>Chuyển người dùng tới trang đăng nhập Nebula ID theo luồng bên dưới.</li>
+<li>Đổi mã lấy token, rồi lấy thông tin người dùng.</li>
+</ol>
+
+<h2>Luồng đăng nhập (OAuth 2.0 + PKCE)</h2>
+<p>Dùng PKCE cho mọi ứng dụng, kể cả ứng dụng có máy chủ. Đây là cách an toàn nhất.</p>
+
+<h3>Bước 1: tạo mã PKCE</h3>
+<pre>// JavaScript (trình duyệt hoặc Node.js 20+)
+const verifier = crypto.randomUUID() + crypto.randomUUID(); // lưu lại để dùng ở bước 3
+const hash = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier));
+const challenge = btoa(String.fromCharCode(...new Uint8Array(hash)))
+  .replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');</pre>
+
+<h3>Bước 2: chuyển người dùng tới trang đăng nhập</h3>
+<pre>https://nebula-id-vn.vercel.app/oauth/authorize
+  ?client_id=CLIENT_ID
+  &redirect_uri=https://website-cua-ban.com/callback
+  &response_type=code
+  &scope=openid%20profile%20email
+  &code_challenge=CHALLENGE
+  &code_challenge_method=S256
+  &state=CHUOI_NGAU_NHIEN</pre>
+<p>Người dùng đăng nhập và xác thực 2 bước. Sau đó họ được chuyển về <code>redirect_uri</code> kèm <code>code</code> và <code>state</code>. Hãy kiểm tra <code>state</code> khớp với giá trị bạn đã gửi.</p>
+
+<h3>Bước 3: đổi code lấy token</h3>
+<pre>POST https://nebula-id-vn.vercel.app/oauth/token
+Content-Type: application/json
+
+{
+  "grant_type": "authorization_code",
+  "client_id": "CLIENT_ID",
+  "client_secret": "CLIENT_SECRET",   // chỉ với ứng dụng có máy chủ
+  "code": "CODE_TU_BUOC_2",
+  "redirect_uri": "https://website-cua-ban.com/callback",
+  "code_verifier": "VERIFIER_TU_BUOC_1"
+}</pre>
+<p>Kết quả trả về <code>access_token</code> có hiệu lực 15 phút.</p>
+
+<h3>Bước 4: lấy thông tin người dùng</h3>
+<pre>GET https://nebula-id-vn.vercel.app/oauth/userinfo
+Authorization: Bearer ACCESS_TOKEN
+
+// Trả về
+{ "sub": "uuid-nguoi-dung", "name": "Nguyễn Văn A", "email": "a@example.com" }</pre>
+<p>Các trường trả về phụ thuộc vào <code>scope</code>: <code>profile</code> cho tên, <code>email</code> cho email.</p>
+
+<h2>Các endpoint</h2>
+<table>
+<tr><th>Endpoint</th><th>Mô tả</th></tr>
+<tr><td><code>GET /oauth/authorize</code></td><td>Bắt đầu đăng nhập, cần PKCE</td></tr>
+<tr><td><code>POST /oauth/token</code></td><td>Đổi code lấy access token</td></tr>
+<tr><td><code>GET /oauth/userinfo</code></td><td>Lấy thông tin người dùng</td></tr>
+<tr><td><code>GET /healthz</code></td><td>Kiểm tra dịch vụ đang hoạt động</td></tr>
+</table>
+
+<h2>Mã lỗi thường gặp</h2>
+<table>
+<tr><th>Lỗi</th><th>Ý nghĩa và cách xử lý</th></tr>
+<tr><td><code>invalid_client</code></td><td>Sai <code>client_id</code> hoặc <code>client_secret</code></td></tr>
+<tr><td><code>invalid_grant</code></td><td>Code đã dùng, hết hạn (60 giây), hoặc sai <code>code_verifier</code> / <code>redirect_uri</code>. Hãy bắt đầu lại từ bước 2.</td></tr>
+<tr><td><code>invalid_token</code></td><td>Access token hết hạn. Yêu cầu người dùng đăng nhập lại.</td></tr>
+<tr><td><code>unsupported_grant_type</code></td><td>Chỉ hỗ trợ <code>authorization_code</code></td></tr>
+</table>
+
+<h2>Quy tắc sử dụng</h2>
+<ul>
+<li>Chỉ yêu cầu scope bạn thật sự cần.</li>
+<li>Không lưu mật khẩu người dùng. Nebula ID không trả mật khẩu cho bạn.</li>
+<li>Giữ <code>client_secret</code> trên máy chủ. Không đưa vào mã trình duyệt hay ứng dụng di động.</li>
+<li>Tuân thủ <a href="/terms.html">Điều khoản sử dụng</a> và <a href="/privacy.html">Chính sách quyền riêng tư</a>.</li>
+</ul>
+
+<div class="tip">Đang thử nghiệm? Bạn có thể dùng <code>localhost</code> làm <code>redirect_uri</code> khi quản trị viên đã cấu hình cho client của bạn.</div>
+
+<h2>Hỗ trợ</h2>
+<p>Gặp lỗi hoặc cần thêm ứng dụng? Liên hệ: [email hỗ trợ].</p>
+</body></html>

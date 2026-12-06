@@ -49,6 +49,7 @@
       <input id="l-email" type="email" autocomplete="username" required>
       <label for="l-pass">Mật khẩu</label>
       <input id="l-pass" type="password" autocomplete="current-password" required>
+      <div class="links" style="margin-top:0"><span></span><a data-go="s-forgot">Quên mật khẩu?</a></div>
       <button class="btn" type="submit" id="btn-login">Tiếp tục</button>
       <div class="msg" id="login-msg"></div>
     </form>
@@ -106,6 +107,33 @@
     <button class="btn ghost" id="btn-logout">Đăng xuất</button>
   </section>
 
+  <!-- Quên mật khẩu -->
+  <section id="s-forgot" class="step">
+    <h1>Quên mật khẩu</h1>
+    <p class="sub">Nhập email đã đăng ký. Nếu tài khoản tồn tại, chúng tôi sẽ gửi liên kết đặt lại mật khẩu.</p>
+    <form id="f-forgot">
+      <label for="fg-email">Email</label>
+      <input id="fg-email" type="email" autocomplete="username" required>
+      <button class="btn" type="submit" id="btn-forgot">Gửi liên kết</button>
+      <div class="msg" id="forgot-msg"></div>
+    </form>
+    <div class="links"><a data-go="s-login">← Quay lại đăng nhập</a></div>
+  </section>
+
+  <!-- Đặt mật khẩu mới (mở từ liên kết trong email) -->
+  <section id="s-reset" class="step">
+    <h1>Đặt mật khẩu mới</h1>
+    <p class="sub">Mật khẩu mới tối thiểu 12 ký tự.</p>
+    <form id="f-reset">
+      <label for="rs-pass">Mật khẩu mới</label>
+      <input id="rs-pass" type="password" autocomplete="new-password" minlength="12" required>
+      <label for="rs-pass2">Nhập lại mật khẩu</label>
+      <input id="rs-pass2" type="password" autocomplete="new-password" minlength="12" required>
+      <button class="btn" type="submit" id="btn-reset">Đặt lại mật khẩu</button>
+      <div class="msg" id="reset-msg"></div>
+    </form>
+  </section>
+
   <!-- Trợ giúp -->
   <section id="s-help" class="step">
     <h1>Trợ giúp</h1>
@@ -119,6 +147,9 @@
 
 <div class="footer">
   <a data-go="s-help">Trợ giúp</a>
+  <a href="/privacy.html">Quyền riêng tư</a>
+  <a href="/terms.html">Điều khoản</a>
+  <a href="/dev/docs/">Dành cho nhà phát triển</a>
   <a href="/healthz" target="_blank" rel="noopener">Trạng thái dịch vụ</a>
 </div>
 
@@ -156,7 +187,7 @@
   let mfaToken = '';
 
   // Kiểm tra phiên sẵn có
-  api('/v1/me', null, 'GET').then(r => { if (r.ok) finishLogin(r.data.user); });
+  if (!new URLSearchParams(location.search).get('reset')) api('/v1/me', null, 'GET').then(r => { if (r.ok) finishLogin(r.data.user); });
 
   // Đăng ký
   $('f-register').onsubmit = async e => {
@@ -221,6 +252,38 @@
   };
   $('o-code').addEventListener('input', e => { e.target.value = e.target.value.replace(/\D/g, '').slice(0, 6); if (e.target.value.length === 6) $('f-otp').requestSubmit(); });
   $('s-code').addEventListener('input', e => { e.target.value = e.target.value.replace(/\D/g, '').slice(0, 6); });
+
+  // ----- Quên mật khẩu -----
+  $('f-forgot').onsubmit = async e => {
+    e.preventDefault();
+    const btn = $('btn-forgot');
+    btn.disabled = true;
+    await api('/v1/auth/forgot', { email: $('fg-email').value.trim() });
+    btn.disabled = false;
+    msg($('forgot-msg'), 'Nếu email tồn tại, liên kết đặt lại đã được gửi. Kiểm tra cả hộp thư rác.', 'ok');
+  };
+
+  // Mở từ liên kết trong email: login.html?reset=TOKEN
+  const resetToken = new URLSearchParams(location.search).get('reset');
+  if (resetToken) show('s-reset');
+  $('f-reset').onsubmit = async e => {
+    e.preventDefault();
+    const m = $('reset-msg');
+    const p1 = $('rs-pass').value, p2 = $('rs-pass2').value;
+    if (p1 !== p2) return msg(m, 'Hai mật khẩu không khớp.');
+    const btn = $('btn-reset');
+    btn.disabled = true;
+    const r = await api('/v1/auth/reset', { token: resetToken, password: p1 });
+    btn.disabled = false;
+    if (!r.ok) {
+      return msg(m, r.data.error === 'invalid_token'
+        ? 'Liên kết đã hết hạn hoặc đã dùng. Hãy yêu cầu liên kết mới.'
+        : 'Mật khẩu chưa đạt yêu cầu (tối thiểu 12 ký tự).');
+    }
+    history.replaceState(null, '', '/login.html');
+    msg($('login-msg'), 'Đã đặt lại mật khẩu. Hãy đăng nhập bằng mật khẩu mới.', 'ok');
+    show('s-login');
+  };
 
   // Đăng xuất
   $('btn-logout').onclick = async () => {
