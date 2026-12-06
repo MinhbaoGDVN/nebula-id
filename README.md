@@ -8,7 +8,7 @@ Hướng dẫn đầy đủ từng bước: [docs/HUONG-DAN.md](docs/HUONG-DAN.m
 
 ## Cấu trúc
 ```
-public/          Giao diện đăng nhập (trang tĩnh)
+index.html, login.html   Giao diện đăng nhập (trang tĩnh, nằm ở gốc)
 api/index.js     Điểm vào của Vercel Function
 src/             Express app, mã hóa, kết nối database
 scripts/         migrate.js (tạo bảng), create-client.js (đăng ký ứng dụng bên thứ ba)
