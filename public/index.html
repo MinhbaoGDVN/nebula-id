@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Đăng nhập · Tài khoản của bạn</title>
+<style>
+  :root { --bg:#f4f6fb; --card:#fff; --text:#111827; --muted:#6b7280; --line:#e5e7eb; --accent:#2563eb; --accent-2:#1d4ed8; --ok:#16a34a; --err:#dc2626; --warn:#d97706; --input:#fff; --shadow:0 1px 2px rgba(0,0,0,.05),0 8px 24px rgba(17,24,39,.08); }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) { --bg:#0b1020; --card:#131a2e; --text:#e5e7eb; --muted:#9ca3af; --line:#263049; --accent:#3b82f6; --accent-2:#60a5fa; --input:#0e1528; --shadow:0 8px 28px rgba(0,0,0,.4); }
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; min-height:100vh; background:var(--bg); color:var(--text); font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; display:flex; flex-direction:column; align-items:center; padding:24px 16px; }
+  header.top { width:100%; max-width:440px; display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; }
+  .brand { display:flex; align-items:center; gap:8px; font-weight:700; }
+  .logo { width:28px; height:28px; border-radius:8px; background:linear-gradient(135deg,var(--accent),#8b5cf6); display:grid; place-items:center; color:#fff; font-size:14px; }
+  .iconbtn { background:var(--card); border:1px solid var(--line); color:var(--text); border-radius:8px; padding:6px 10px; cursor:pointer; font-size:.85rem; }
+  .card { width:100%; max-width:440px; background:var(--card); border:1px solid var(--line); border-radius:16px; box-shadow:var(--shadow); padding:32px 28px; }
+  h1 { font-size:1.4rem; margin:0 0 6px; }
+  .sub { color:var(--muted); font-size:.92rem; margin:0 0 22px; line-height:1.5; }
+  label { display:block; font-size:.85rem; font-weight:600; margin:16px 0 6px; }
+  .field { position:relative; }
+  input[type=text],input[type=email],input[type=password] { width:100%; padding:12px 14px; border:1px solid var(--line); border-radius:10px; background:var(--input); color:var(--text); font-size:1rem; transition:border .15s, box-shadow .15s; }
+  input:focus { outline:none; border-color:var(--accent); box-shadow:0 0 0 3px rgba(37,99,235,.2); }
+  input.invalid { border-color:var(--err); }
+  .toggle-pw { position:absolute; right:8px; top:50%; transform:translateY(-50%); background:none; border:0; color:var(--muted); cursor:pointer; font-size:.85rem; padding:6px; }
+  .row { display:flex; justify-content:space-between; align-items:center; margin-top:14px; font-size:.88rem; }
+  .row label { margin:0; font-weight:400; display:flex; gap:6px; align-items:center; cursor:pointer; }
+  a.link { color:var(--accent); text-decoration:none; cursor:pointer; }
+  a.link:hover { text-decoration:underline; }
+  .btn { width:100%; margin-top:22px; padding:13px; border:0; border-radius:10px; background:var(--accent); color:#fff; font-size:1rem; font-weight:600; cursor:pointer; transition:background .15s; }
+  .btn:hover { background:var(--accent-2); }
+  .btn:disabled { opacity:.55; cursor:not-allowed; }
+  .btn.secondary { background:transparent; color:var(--text); border:1px solid var(--line); }
+  .btn.secondary:hover { background:var(--input); }
+  .btn.danger { background:var(--err); }
+  .msg { min-height:1.3em; font-size:.88rem; margin-top:12px; }
+  .msg.err { color:var(--err); } .msg.ok { color:var(--ok); } .msg.warn { color:var(--warn); }
+  .divider { display:flex; align-items:center; gap:10px; color:var(--muted); font-size:.8rem; margin:22px 0 8px; }
+  .divider::before,.divider::after { content:""; flex:1; height:1px; background:var(--line); }
+  .footer-links { display:flex; justify-content:center; gap:16px; margin-top:20px; font-size:.82rem; color:var(--muted); flex-wrap:wrap; }
+  .step { display:none; } .step.active { display:block; animation:fade .2s ease; }
+  @keyframes fade { from{opacity:0; transform:translateY(4px)} to{opacity:1; transform:none} }
+  /* OTP */
+  .otp { display:flex; gap:8px; justify-content:center; margin-top:8px; }
+  .otp input { width:46px; height:56px; text-align:center; font-size:1.4rem; font-weight:600; font-variant-numeric:tabular-nums; padding:0; }
+  .timer { height:4px; background:var(--line); border-radius:2px; margin-top:18px; overflow:hidden; }
+  .timer div { height:100%; background:var(--accent); width:100%; transition:width 1s linear; }
+  .timer-text { font-size:.8rem; color:var(--muted); text-align:center; margin-top:6px; }
+  /* Consent */
+  .app-pair { display:flex; align-items:center; justify-content:center; gap:14px; margin:6px 0 18px; }
+  .app-ico { width:56px; height:56px; border-radius:14px; display:grid; place-items:center; color:#fff; font-weight:700; font-size:1.3rem; }
+  .app-ico.a { background:linear-gradient(135deg,#f59e0b,#ef4444); }
+  .app-ico.b { background:linear-gradient(135deg,var(--accent),#8b5cf6); }
+  .arrow { color:var(--muted); font-size:1.2rem; }
+  .who { display:flex; align-items:center; gap:10px; padding:12px; border:1px solid var(--line); border-radius:12px; margin-bottom:16px; }
+  .avatar { width:36px; height:36px; border-radius:50%; background:#8b5cf6; color:#fff; display:grid; place-items:center; font-weight:700; }
+  .scope { display:flex; gap:12px; padding:12px 0; border-top:1px solid var(--line); }
+  .scope:first-of-type { border-top:0; }
+  .scope .ico { width:34px; height:34px; border-radius:8px; background:var(--input); border:1px solid var(--line); display:grid; place-items:center; flex:none; }
+  .scope b { display:block; font-size:.92rem; }
+  .scope span { font-size:.82rem; color:var(--muted); }
+  .note { font-size:.78rem; color:var(--muted); margin-top:14px; line-height:1.5; }
+  /* Sessions */
+  .list-item { display:flex; justify-content:space-between; align-items:center; padding:12px 0; border-top:1px solid var(--line); font-size:.9rem; }
+  .list-item:first-child { border-top:0; }
+  .tag { font-size:.72rem; padding:3px 8px; border-radius:999px; background:rgba(22,163,74,.12); color:var(--ok); }
+  .tag.muted { background:var(--input); color:var(--muted); border:1px solid var(--line); }
+  .strength { height:5px; border-radius:3px; background:var(--line); margin-top:8px; overflow:hidden; }
+  .strength div { height:100%; width:0; transition:width .2s, background .2s; }
+  .hint { font-size:.78rem; color:var(--muted); margin-top:6px; }
+  .secret { font-family:ui-monospace,Menlo,Consolas,monospace; background:var(--input); border:1px dashed var(--line); padding:10px; border-radius:8px; word-break:break-all; font-size:.92rem; }
+  .kbd { font-family:ui-monospace,monospace; font-size:.85rem; }
+  .center { text-align:center; }
+  .big-ok { width:64px; height:64px; border-radius:50%; background:rgba(22,163,74,.12); color:var(--ok); display:grid; place-items:center; margin:0 auto 12px; font-size:1.8rem; }
+  .hidden { display:none !important; }
+</style>
+
+<style>
+  /* ===== Giao diện kiểu Microsoft / Fluent ===== */
+  :root:root:root { --bg:#eef1f8; --card:#ffffff; --text:#1e1b2e; --muted:#6b6880; --line:#d6d9e6; --accent:#7c3aed; --accent-2:#6d28d9; --ok:#0f9d58; --err:#dc2626; --warn:#b45309; --input:#f8f7fc; --shadow:none; }
+  :root:root:root[data-theme="dark"] { --bg:#15121f; --card:#1f1b2e; --text:#f1eefc; --muted:#a9a3c4; --line:#3a3553; --accent:#a78bfa; --accent-2:#c4b5fd; --ok:#34d399; --err:#f87171; --warn:#fbbf24; --input:#171425; }
+  body { font-family:ui-rounded,"Nunito","Quicksand",system-ui,-apple-system,Roboto,sans-serif; background:radial-gradient(1200px 500px at 50% -10%,rgba(124,58,237,.18),transparent),var(--bg); padding:40px 16px; justify-content:flex-start; }
+  header.top { max-width:440px; margin-bottom:24px; }
+  .brand { gap:10px; font-weight:600; font-size:1.05rem; }
+  .ms-logo { width:26px; height:26px; border-radius:50%; background:conic-gradient(from 200deg,#7c3aed,#ec4899,#f59e0b,#7c3aed); box-shadow:inset 0 0 0 5px var(--card); }
+  .ms-logo i { display:none; }
+  .iconbtn { border-radius:999px; border:1px solid var(--line); background:var(--card); font-size:.82rem; padding:5px 14px; }
+  .card { max-width:440px; border:1px solid var(--line); border-radius:22px; box-shadow:0 18px 40px -18px rgba(76,29,149,.35); padding:44px 40px 32px; background:var(--card); }
+  h1 { font-size:1.6rem; font-weight:600; letter-spacing:-.01em; margin:0 0 12px; }
+  .sub { font-size:.95rem; color:var(--text); margin:0 0 20px; line-height:1.45; }
+  label { font-size:.9rem; font-weight:400; color:var(--text); margin:14px 0 4px; }
+  input[type=text],input[type=email],input[type=password] { border:1px solid var(--line); border-radius:12px; padding:0 14px; height:44px; background:var(--input); font-size:1rem; }
+  input:focus { outline:none; border-color:var(--accent); box-shadow:0 0 0 4px rgba(124,58,237,.18); }
+  input.invalid { border-color:var(--err); }
+  .toggle-pw { color:var(--accent); font-size:.85rem; }
+  .row { font-size:.88rem; }
+  .row label { font-size:.88rem; }
+  a.link, .link { color:var(--accent); }
+  .btn { border-radius:999px; width:100%; min-width:0; padding:0 20px; height:46px; margin-top:24px; font-size:1rem; font-weight:600; float:none; background:linear-gradient(135deg,var(--accent),#ec4899); }
+  .btn:hover { filter:brightness(1.08); background:linear-gradient(135deg,var(--accent),#ec4899); }
+  .btn.secondary { float:none; width:100%; background:var(--card); color:var(--text); border:1px solid var(--line); height:46px; padding:0 20px; }
+  .btn.secondary:hover { background:var(--input); }
+  .btn.danger { background:var(--err); float:none; width:100%; }
+  .btn::after { content:""; display:table; clear:both; }
+  .card::after { content:""; display:table; clear:both; }
+  .msg { font-size:.85rem; }
+  .msg.err { color:var(--err); }
+  .divider { display:none; }
+  .footer-links { justify-content:flex-start; gap:14px; margin-top:28px; font-size:.8rem; }
+  .otp input { border:1px solid var(--line); border-radius:12px; width:46px; height:54px; }
+  .timer { border-radius:999px; height:4px; }
+  .timer div { background:var(--accent); }
+  .app-ico { border-radius:4px; }
+  .scope .ico { border-radius:4px; }
+  .who { border-radius:0; border:1px solid var(--line); }
+  .avatar { border-radius:50%; }
+  .tag { border-radius:2px; }
+  .secret { border-radius:0; }
+  .list-item { font-size:.92rem; }
+  .strength { border-radius:0; height:4px; }
+  .strength div { border-radius:0; }
+  .big-ok { border-radius:50%; }
+  .step.active { animation:none; }
+  .footer-links a.link { font-size:.8rem; }
+  /* Chữ hướng dẫn nhỏ */
+  .hint { font-size:.8rem; }
+  @media (max-width:480px) { .card { padding:32px 22px 24px; } }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="brand"><div class="ms-logo"></div><span>Nebula</span><span style="font-weight:400;color:var(--muted)">ID</span></div>
+  <button class="iconbtn" id="btn-theme" title="Đổi giao diện">Giao diện</button>
+</header>
+
+<main class="card">
+
+  <!-- ===== ĐĂNG NHẬP ===== -->
+  <section id="s-login" class="step active">
+    <h1>Đăng nhập</h1>
+    <p class="sub">Dùng tài khoản để tiếp tục tới các dịch vụ của chúng tôi.</p>
+    <form id="f-login" novalidate>
+      <label for="login-email">Email hoặc tên người dùng</label>
+      <input type="text" id="login-email" autocomplete="username" autofocus>
+      <label for="login-pass">Mật khẩu</label>
+      <div class="field">
+        <input type="password" id="login-pass" autocomplete="current-password">
+        <button type="button" class="toggle-pw" data-target="login-pass">Hiện</button>
+      </div>
+      <div class="row">
+        <label><input type="checkbox" id="remember"> Ghi nhớ tôi</label>
+        <a class="link" data-go="s-forgot">Quên mật khẩu?</a>
+      </div>
+      <button class="btn" type="submit" id="btn-login">Tiếp tục</button>
+      <div class="msg" id="login-msg"></div>
+    </form>
+    <div class="divider">hoặc</div>
+    <button class="btn secondary" type="button" data-go="s-register">Tạo tài khoản mới</button>
+    <div class="footer-links"><a class="link" data-info="terms">Điều khoản</a><a class="link" data-info="privacy">Quyền riêng tư</a><a class="link" data-info="help">Trợ giúp</a></div>
+  </section>
+
+  <!-- ===== XÁC THỰC 2 BƯỚC ===== -->
+  <section id="s-otp" class="step">
+    <h1>Xác thực 2 bước</h1>
+    <p class="sub">Nhập mã 6 số từ ứng dụng xác thực của bạn.</p>
+    <div class="otp" id="otp-boxes">
+      <input inputmode="numeric" maxlength="1" aria-label="Chữ số 1">
+      <input inputmode="numeric" maxlength="1" aria-label="Chữ số 2">
+      <input inputmode="numeric" maxlength="1" aria-label="Chữ số 3">
+      <input inputmode="numeric" maxlength="1" aria-label="Chữ số 4">
+      <input inputmode="numeric" maxlength="1" aria-label="Chữ số 5">
+      <input inputmode="numeric" maxlength="1" aria-label="Chữ số 6">
+    </div>
+    <div class="timer"><div id="timer-bar"></div></div>
+    <div class="timer-text" id="timer-text"></div>
+    <button class="btn" id="btn-otp">Xác minh</button>
+    <div class="msg" id="otp-msg"></div>
+    <div class="footer-links"><a class="link" data-go="s-login">← Quay lại</a><a class="link" id="link-trust">Tin cậy thiết bị này 30 ngày</a></div>
+  </section>
+
+  <!-- ===== CẤP QUYỀN (OAUTH CONSENT) ===== -->
+  <section id="s-consent" class="step">
+    <div class="app-pair">
+      <div class="app-ico a">M</div>
+      <div class="arrow">⇄</div>
+      <div class="app-ico b">✦</div>
+    </div>
+    <h1 class="center">Cho phép <b>Ứng dụng Mẫu</b> truy cập?</h1>
+    <p class="sub center">Ứng dụng này muốn lấy các quyền sau từ tài khoản của bạn.</p>
+    <div class="who">
+      <div class="avatar" id="consent-avatar">A</div>
+      <div><b id="consent-user"></b><div class="hint" id="consent-email"></div></div>
+    </div>
+    <div class="scope"><div class="ico">👤</div><div><b>Thông tin cơ bản</b><span>Tên, ảnh đại diện và mã người dùng</span></div></div>
+    <div class="scope"><div class="ico">✉️</div><div><b>Địa chỉ email</b><span>Xem địa chỉ email đã xác thực của bạn</span></div></div>
+    <div class="scope"><div class="ico">🗂️</div><div><b>Dữ liệu ứng dụng</b><span>Đọc và ghi dữ liệu do ứng dụng tạo ra</span></div></div>
+    <div class="row" style="margin-top:14px"><label><input type="checkbox" id="consent-remember"> Ghi nhớ lựa chọn này</label></div>
+    <button class="btn" id="btn-allow">Cho phép</button>
+    <button class="btn secondary" id="btn-deny" style="margin-top:10px">Từ chối</button>
+    <p class="note">Bạn có thể thu hồi quyền truy cập bất cứ lúc nào trong mục Bảo mật của tài khoản.</p>
+  </section>
+
+  <!-- ===== ĐÃ CẤP QUYỀN ===== -->
+  <section id="s-done" class="step">
+    <div class="big-ok">✓</div>
+    <h1 class="center" id="done-title">Đăng nhập thành công</h1>
+    <p class="sub center" id="done-sub"></p>
+    <button class="btn" id="btn-to-account">Mở tài khoản</button>
+  </section>
+
+  <!-- ===== ĐĂNG KÝ ===== -->
+  <section id="s-register" class="step">
+    <h1>Tạo tài khoản</h1>
+    <p class="sub">Chỉ mất chưa đến một phút.</p>
+    <label for="reg-name">Họ và tên</label>
+    <input type="text" id="reg-name" autocomplete="name">
+    <label for="reg-email">Email</label>
+    <input type="email" id="reg-email" autocomplete="email">
+    <label for="reg-pass">Mật khẩu</label>
+    <div class="field">
+      <input type="password" id="reg-pass" autocomplete="new-password">
+      <button type="button" class="toggle-pw" data-target="reg-pass">Hiện</button>
+    </div>
+    <div class="strength"><div id="str-bar"></div></div>
+    <div class="hint" id="str-text">Tối thiểu 12 ký tự, nên có chữ hoa, số và ký tự đặc biệt.</div>
+    <div class="row" style="margin-top:12px"><label><input type="checkbox" id="reg-terms"> Tôi đồng ý với <a class="link" data-info="terms">Điều khoản</a></label></div>
+    <button class="btn" id="btn-register">Tiếp tục</button>
+    <div class="msg" id="reg-msg"></div>
+    <div class="footer-links"><a class="link" data-go="s-login">Đã có tài khoản? Đăng nhập</a></div>
+  </section>
+
+  <!-- ===== THIẾT LẬP 2FA ===== -->
+  <section id="s-setup" class="step">
+    <h1>Bật xác thực 2 bước</h1>
+    <p class="sub">Mở ứng dụng Google Authenticator, Authy hoặc 1Password, chọn "Thêm khóa thiết lập" và nhập khóa bên dưới.</p>
+    <label>Khóa thiết lập</label>
+    <div class="secret" id="setup-secret"></div>
+    <div class="hint">Lưu khóa này ở nơi an toàn. Đây là cách duy nhất để khôi phục nếu mất điện thoại.</div>
+    <label for="setup-code">Mã 6 số để xác nhận</label>
+    <input type="text" id="setup-code" inputmode="numeric" maxlength="6" autocomplete="one-time-code">
+    <button class="btn" id="btn-setup">Xác nhận và bật</button>
+    <div class="msg" id="setup-msg"></div>
+  </section>
+
+  <!-- ===== QUÊN MẬT KHẨU ===== -->
+  <section id="s-forgot" class="step">
+    <h1>Đặt lại mật khẩu</h1>
+    <p class="sub">Nhập email đã đăng ký. Nếu tài khoản tồn tại, chúng tôi sẽ gửi liên kết đặt lại.</p>
+    <label for="forgot-email">Email</label>
+    <input type="email" id="forgot-email">
+    <button class="btn" id="btn-forgot">Gửi liên kết</button>
+    <div class="msg" id="forgot-msg"></div>
+    <div class="footer-links"><a class="link" data-go="s-login">← Quay lại đăng nhập</a></div>
+  </section>
+
+  <!-- ===== TÀI KHOẢN ===== -->
+  <section id="s-account" class="step">
+    <h1>Xin chào, <span id="acc-name"></span></h1>
+    <p class="sub" id="acc-email"></p>
+    <div class="list-item"><div><b>Xác thực 2 bước</b><div class="hint">Đang bật</div></div><span class="tag">Bật</span></div>
+    <div class="list-item"><div><b>Thiết bị này</b><div class="hint" id="acc-device"></div></div><span class="tag muted">Hiện tại</span></div>
+    <div class="list-item"><div><b>Phiên đăng nhập</b><div class="hint">Tự hết hạn sau 15 phút không hoạt động</div></div><span class="tag muted" id="acc-timer"></span></div>
+    <button class="btn secondary" id="btn-signout-all" style="margin-top:18px">Đăng xuất khỏi mọi thiết bị</button>
+    <button class="btn danger" id="btn-logout" style="margin-top:10px">Đăng xuất</button>
+  </section>
+
+  <!-- ===== THÔNG TIN (Điều khoản / Quyền riêng tư / Trợ giúp) ===== -->
+  <section id="s-info" class="step">
+    <h1 id="info-title"></h1>
+    <p class="sub" id="info-body"></p>
+    <button class="btn secondary" type="button" data-go="s-login">← Quay lại đăng nhập</button>
+  </section>
+</main>
+
+<script>
+(() => {
+  // ================== Cấu hình ==================
+  const ITER = 310000;           // PBKDF2 iterations
+  const MAX_FAILS = 5;
+  const LOCK_MS = 60_000;
+  const IDLE_MS = 15 * 60_000;   // hết hạn phiên sau 15 phút không hoạt động
+  const OTP_WINDOW = 30_000;
+  const APP_NAME = "Ứng dụng Mẫu";
+
+  // ================== Bộ nhớ ==================
+  // Demo: dữ liệu người dùng lưu trong bộ nhớ. Thực tế cần backend + CSDL.
+  const users = new Map();
+  let pending = null;   // { email, stage: 'otp'|'setup', returnTo }
+  let session = null;   // { email, name, last }
+  let fails = { n: 0, lockUntil: 0 };
+  let trustDevice = false;
+  let consentRemember = false;
+
+  // ================== Tiện ích ==================
+  const $ = id => document.getElementById(id);
+  const enc = new TextEncoder();
+  const rnd = n => crypto.getRandomValues(new Uint8Array(n));
+  const eq = (a, b) => { if (a.length !== b.length) return false; let d = 0; for (let i = 0; i < a.length; i++) d |= a[i] ^ b[i]; return d === 0; };
+
+  function show(id) {
+    document.querySelectorAll('.step').forEach(s => s.classList.remove('active'));
+    $(id).classList.add('active');
+    const first = $(id).querySelector('input:not([type=checkbox])');
+    if (first) setTimeout(() => first.focus(), 50);
+  }
+  function msg(el, text, type = 'err') { el.textContent = text; el.className = 'msg ' + type; }
+  function markInvalid(...ids) { ids.forEach(i => $(i).classList.add('invalid')); setTimeout(() => ids.forEach(i => $(i).classList.remove('invalid')), 1500); }
+  function validEmail(e) { return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e); }
+
+  async function hashPw(pw, salt) {
+    const key = await crypto.subtle.importKey('raw', enc.encode(pw), 'PBKDF2', false, ['deriveBits']);
+    return new Uint8Array(await crypto.subtle.deriveBits({ name: 'PBKDF2', salt, iterations: ITER, hash: 'SHA-256' }, key, 256));
+  }
+  function strength(p) {
+    let s = 0;
+    if (p.length >= 12) s++; if (p.length >= 16) s++;
+    if (/[a-z]/.test(p) && /[A-Z]/.test(p)) s++;
+    if (/\d/.test(p)) s++; if (/[^A-Za-z0-9]/.test(p)) s++;
+    return s;
+  }
+
+  // ================== TOTP (RFC 6238) ==================
+  const B32 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
+  function b32enc(bytes) { let bits = 0, val = 0, out = ''; for (const b of bytes) { val = (val << 8) | b; bits += 8; while (bits >= 5) { out += B32[(val >>> (bits - 5)) & 31]; bits -= 5; } } if (bits) out += B32[(val << (5 - bits)) & 31]; return out; }
+  function b32dec(s) { let bits = 0, val = 0; const out = []; for (const c of s.replace(/=+$/, '').toUpperCase()) { const i = B32.indexOf(c); if (i < 0) continue; val = (val << 5) | i; bits += 5; if (bits >= 8) { out.push((val >>> (bits - 8)) & 255); bits -= 8; } } return new Uint8Array(out); }
+  async function totpAt(keyBytes, step) {
+    const key = await crypto.subtle.importKey('raw', keyBytes, { name: 'HMAC', hash: 'SHA-1' }, false, ['sign']);
+    const buf = new ArrayBuffer(8), dv = new DataView(buf);
+    dv.setUint32(0, Math.floor(step / 0x100000000)); dv.setUint32(4, step >>> 0);
+    const sig = new Uint8Array(await crypto.subtle.sign('HMAC', key, buf));
+    const o = sig[sig.length - 1] & 15;
+    const code = ((sig[o] & 127) << 24 | sig[o + 1] << 16 | sig[o + 2] << 8 | sig[o + 3]) % 1e6;
+    return String(code).padStart(6, '0');
+  }
+  // Trả về số bước thời gian khớp (để chống replay), hoặc -1
+  async function checkTotp(secret, code) {
+    if (!/^\d{6}$/.test(code)) return -1;
+    const k = b32dec(secret), now = Math.floor(Date.now() / OTP_WINDOW);
+    for (const d of [-1, 0, 1]) if (await totpAt(k, now + d) === code) return now + d;
+    return -1;
+  }
+
+  // ================== Giao diện ==================
+  // Đổi giao diện sáng/tối
+  let themeMode = 'auto';
+  $('btn-theme').onclick = () => {
+    const root = document.documentElement;
+    themeMode = themeMode === 'auto' ? 'dark' : themeMode === 'dark' ? 'light' : 'auto';
+    root.dataset.theme = themeMode === 'auto' ? '' : themeMode;
+    $('btn-theme').textContent = themeMode === 'auto' ? 'Giao diện: Tự động' : themeMode === 'dark' ? 'Giao diện: Tối' : 'Giao diện: Sáng';
+  };
+  // Hiện/ẩn mật khẩu
+  document.querySelectorAll('.toggle-pw').forEach(b => b.onclick = () => {
+    const inp = $(b.dataset.target), show = inp.type === 'password';
+    inp.type = show ? 'text' : 'password'; b.textContent = show ? 'Ẩn' : 'Hiện';
+  });
+  // Điều hướng
+  document.querySelectorAll('[data-go]').forEach(a => a.onclick = () => show(a.dataset.go));
+  // Các liên kết chân trang mở màn hình thông tin
+  // ===== CẤU HÌNH: điền URL trang chính thức của bạn để chuyển hướng. Để trống thì hiện nội dung ngay trên trang. =====
+  const PAGE_LINKS = {
+    terms: '',    // ví dụ: 'https://tenmiencuaban.com/dieu-khoan'
+    privacy: '',  // ví dụ: 'https://tenmiencuaban.com/quyen-rieng-tu'
+    help: ''      // ví dụ: 'https://tenmiencuaban.com/tro-giup'
+  };
+  // Nội dung soạn sẵn. Cần luật sư rà soát và thay thông tin thật trước khi công bố.
+  const infoContent = {
+    terms: ['Điều khoản sử dụng', `Cập nhật lần cuối: [ngày]
+
+1. Chấp nhận điều khoản
+Bằng việc tạo tài khoản hoặc sử dụng dịch vụ, bạn đồng ý với các điều khoản này. Nếu không đồng ý, vui lòng không sử dụng dịch vụ.
+
+2. Tài khoản
+Bạn chịu trách nhiệm giữ bí mật mật khẩu và mã xác thực 2 bước, đồng thời chịu trách nhiệm về mọi hoạt động diễn ra dưới tài khoản của mình. Hãy thông báo ngay cho chúng tôi nếu phát hiện truy cập trái phép.
+
+3. Quyền truy cập ứng dụng bên thứ ba
+Khi bạn cấp quyền cho một ứng dụng, ứng dụng đó chỉ được truy cập phạm vi bạn đã đồng ý. Bạn có thể thu hồi quyền bất cứ lúc nào trong mục Bảo mật của tài khoản.
+
+4. Hành vi bị cấm
+Bạn không được cố ý truy cập trái phép, dò mật khẩu, tấn công hệ thống, hoặc dùng dịch vụ cho mục đích vi phạm pháp luật.
+
+5. Chấm dứt
+Chúng tôi có thể tạm khóa hoặc chấm dứt tài khoản khi phát hiện vi phạm. Bạn có thể xóa tài khoản bất cứ lúc nào.
+
+6. Miễn trừ và giới hạn trách nhiệm
+Dịch vụ được cung cấp "như hiện có". Trong phạm vi pháp luật cho phép, chúng tôi không chịu trách nhiệm cho thiệt hại gián tiếp phát sinh từ việc sử dụng dịch vụ.
+
+7. Thay đổi điều khoản
+Chúng tôi có thể cập nhật điều khoản và sẽ thông báo trước khi thay đổi có hiệu lực. Tiếp tục sử dụng dịch vụ nghĩa là bạn chấp nhận các thay đổi đó.
+
+8. Liên hệ
+Mọi thắc mắc vui lòng gửi về [email liên hệ].`],
+    privacy: ['Chính sách quyền riêng tư', `Cập nhật lần cuối: [ngày]
+
+1. Dữ liệu chúng tôi thu thập
+Họ tên, địa chỉ email, mật khẩu (dưới dạng đã băm), khóa xác thực 2 bước (được mã hóa), thông tin thiết bị và thời gian đăng nhập để bảo vệ tài khoản.
+
+2. Mục đích sử dụng
+Xác thực đăng nhập, phát hiện truy cập bất thường, gửi thông báo bảo mật và hỗ trợ khách hàng. Chúng tôi không bán dữ liệu cá nhân của bạn.
+
+3. Mật khẩu
+Mật khẩu được băm bằng thuật toán một chiều có muối ngẫu nhiên. Chúng tôi không thể đọc được mật khẩu gốc của bạn.
+
+4. Chia sẻ dữ liệu
+Chỉ chia sẻ khi có yêu cầu hợp pháp hoặc với nhà cung cấp hạ tầng đã cam kết bảo mật, hoặc khi bạn cho phép một ứng dụng cụ thể.
+
+5. Lưu trữ và thời hạn
+Dữ liệu được lưu trong thời gian tài khoản còn hoạt động. Sau khi xóa tài khoản, dữ liệu sẽ bị xóa trong [số ngày] ngày, trừ khi pháp luật yêu cầu giữ lâu hơn.
+
+6. Quyền của bạn
+Bạn có quyền truy cập, chỉnh sửa, yêu cầu xóa hoặc xuất dữ liệu cá nhân. Gửi yêu cầu tới [email liên hệ].
+
+7. Cookie và phiên đăng nhập
+Chúng tôi dùng cookie cần thiết để duy trì phiên đăng nhập. Phiên sẽ tự hết hạn sau một khoảng thời gian không hoạt động.`],
+    help: ['Trung tâm trợ giúp', `Quên mật khẩu
+Chọn "Quên mật khẩu?" ở màn hình đăng nhập và nhập email đã đăng ký. Kiểm tra cả hộp thư rác.
+
+Mất điện thoại có 2FA
+Dùng khóa thiết lập bạn đã lưu khi bật xác thực 2 bước để thêm lại vào ứng dụng xác thực mới. Nếu không còn khóa này, hãy liên hệ hỗ trợ kèm giấy tờ xác minh.
+
+Mã OTP không đúng
+Kiểm tra đồng hồ điện thoại đã đặt tự động. Mã chỉ có hiệu lực trong 30 giây, hãy nhập mã mới nhất.
+
+Bị khóa tạm thời
+Sau 5 lần nhập sai, tài khoản bị khóa 60 giây để bảo vệ bạn. Hãy chờ rồi thử lại.
+
+Liên hệ hỗ trợ
+Gửi email tới [email hỗ trợ] hoặc truy cập [trang hỗ trợ].`]
+  };
+  document.querySelectorAll('[data-info]').forEach(a => a.onclick = e => {
+    e.preventDefault();
+    const key = a.dataset.info;
+    if (PAGE_LINKS[key]) { window.open(PAGE_LINKS[key], '_blank', 'noopener'); return; }
+    const [title, body] = infoContent[key];
+    $('info-title').textContent = title;
+    $('info-body').textContent = body;
+    $('info-body').style.whiteSpace = 'pre-line';
+    show('s-info');
+  });
+  // Độ mạnh mật khẩu
+  $('reg-pass').addEventListener('input', e => {
+    const s = strength(e.target.value), bar = $('str-bar');
+    bar.style.width = (s * 20) + '%';
+    bar.style.background = s <= 2 ? 'var(--err)' : s <= 3 ? 'var(--warn)' : 'var(--ok)';
+    $('str-text').textContent = ['Rất yếu', 'Yếu', 'Trung bình', 'Khá', 'Mạnh', 'Rất mạnh'][s];
+  });
+  // Nhập OTP tự nhảy ô, hỗ trợ dán
+  const otpBoxes = [...document.querySelectorAll('#otp-boxes input')];
+  otpBoxes.forEach((box, i) => {
+    box.addEventListener('input', e => {
+      const v = e.target.value.replace(/\D/g, '');
+      if (v.length > 1) { // dán nguyên mã
+        [...v.slice(0, 6)].forEach((c, j) => otpBoxes[j].value = c);
+        otpBoxes[Math.min(v.length, 6) - 1].focus();
+      } else { e.target.value = v; if (v && i < 5) otpBoxes[i + 1].focus(); }
+      if (otpBoxes.every(b => b.value)) $('btn-otp').click();
+    });
+    box.addEventListener('keydown', e => { if (e.key === 'Backspace' && !box.value && i > 0) otpBoxes[i - 1].focus(); });
+  });
+  const otpCode = () => otpBoxes.map(b => b.value).join('');
+  const clearOtp = () => { otpBoxes.forEach(b => b.value = ''); otpBoxes[0].focus(); };
+
+  // Đồng hồ đếm ngược cho mã 30 giây
+  setInterval(() => {
+    const left = OTP_WINDOW - (Date.now() % OTP_WINDOW);
+    $('timer-bar').style.width = (left / OTP_WINDOW * 100) + '%';
+    $('timer-text').textContent = `Mã làm mới sau ${Math.ceil(left / 1000)} giây`;
+    if (session) {
+      const idle = IDLE_MS - (Date.now() - session.last);
+      $('acc-timer').textContent = idle > 0 ? `Còn ${Math.ceil(idle / 60000)} phút` : 'Hết hạn';
+      if (idle <= 0) { session = null; show('s-login'); msg($('login-msg'), 'Phiên đã hết hạn do không hoạt động.', 'warn'); }
+    }
+  }, 1000);
+  ['click', 'keydown', 'mousemove'].forEach(ev => document.addEventListener(ev, () => { if (session) session.last = Date.now(); }, { passive: true }));
+
+  // Ghi nhớ email
+  const store = {
+    get: () => { try { return localStorage.getItem('remember-email'); } catch (_) { return null; } },
+    set: v => { try { v ? localStorage.setItem('remember-email', v) : localStorage.removeItem('remember-email'); } catch (_) {} }
+  };
+  const savedEmail = store.get();
+  if (savedEmail) { $('login-email').value = savedEmail; $('remember').checked = true; }
+
+  // ================== Đăng ký ==================
+  $('btn-register').onclick = async () => {
+    const name = $('reg-name').value.trim(), email = $('reg-email').value.trim().toLowerCase(), pw = $('reg-pass').value, m = $('reg-msg');
+    if (!name) { markInvalid('reg-name'); return msg(m, 'Vui lòng nhập họ tên.'); }
+    if (!validEmail(email)) { markInvalid('reg-email'); return msg(m, 'Email không hợp lệ.'); }
+    if (users.has(email)) return msg(m, 'Email này đã được đăng ký. Hãy thử đăng nhập.');
+    if (pw.length < 12 || strength(pw) < 3) { markInvalid('reg-pass'); return msg(m, 'Mật khẩu cần ít nhất 12 ký tự và đủ độ mạnh.'); }
+    if (!$('reg-terms').checked) return msg(m, 'Bạn cần đồng ý với điều khoản.');
+
+    const btn = $('btn-register'); btn.disabled = true; btn.textContent = 'Đang tạo tài khoản…';
+    const salt = rnd(16), hash = await hashPw(pw, salt);
+    const secret = b32enc(rnd(20));
+    users.set(email, { name, salt, hash, secret, otpOn: false, lastStep: 0 });
+    btn.disabled = false; btn.textContent = 'Tiếp tục';
+    $('reg-pass').value = '';
+    pending = { email, stage: 'setup' };
+    $('setup-secret').textContent = secret;
+    $('setup-code').value = ''; msg($('setup-msg'), '', '');
+    show('s-setup');
+  };
+
+  // ================== Bật 2FA ==================
+  $('btn-setup').onclick = async () => {
+    const u = users.get(pending?.email), m = $('setup-msg');
+    if (!u) return show('s-login');
+    const step = await checkTotp(u.secret, $('setup-code').value.trim());
+    if (step < 0) { markInvalid('setup-code'); return msg(m, 'Mã chưa đúng. Kiểm tra đồng hồ điện thoại và thử lại.'); }
+    u.otpOn = true; u.lastStep = step;
+    msg(m, 'Đã bật xác thực 2 bước.', 'ok');
+    setTimeout(() => { pending = null; show('s-login'); msg($('login-msg'), 'Tài khoản đã sẵn sàng. Hãy đăng nhập.', 'ok'); }, 900);
+  };
+
+  // ================== Đăng nhập ==================
+  $('f-login').onsubmit = async e => {
+    e.preventDefault();
+    const m = $('login-msg');
+    if (Date.now() < fails.lockUntil) return msg(m, `Tạm khóa do nhập sai nhiều lần. Thử lại sau ${Math.ceil((fails.lockUntil - Date.now()) / 1000)} giây.`, 'warn');
+    const email = $('login-email').value.trim().toLowerCase(), pw = $('login-pass').value;
+    if (!email || !pw) { markInvalid(...(email ? [] : ['login-email']), ...(pw ? [] : ['login-pass'])); return msg(m, 'Vui lòng nhập đầy đủ thông tin.'); }
+
+    const btn = $('btn-login'); btn.disabled = true;
+    const u = users.get(email);
+    // Luôn băm để thời gian phản hồi không lộ email có tồn tại hay không
+    const hash = await hashPw(pw, u ? u.salt : rnd(16));
+    btn.disabled = false;
+    $('login-pass').value = '';
+    if (!u || !eq(hash, u.hash)) return failed(m, 'Email hoặc mật khẩu không đúng.');
+
+    fails = { n: 0, lockUntil: 0 };
+    store.set($('remember').checked ? email : '');
+    pending = { email, stage: 'otp' };
+    if (!u.otpOn) { // tài khoản chưa bật 2FA
+      $('setup-secret').textContent = u.secret; $('setup-code').value = '';
+      pending.stage = 'setup'; return show('s-setup');
+    }
+    clearOtp(); msg($('otp-msg'), '', '');
+    show('s-otp');
+  };
+
+  function failed(el, text) {
+    fails.n++;
+    if (fails.n >= MAX_FAILS) { fails = { n: 0, lockUntil: Date.now() + LOCK_MS }; return msg(el, 'Nhập sai quá nhiều lần. Tạm khóa 60 giây.', 'warn'); }
+    msg(el, `${text} Còn ${MAX_FAILS - fails.n} lần thử.`);
+  }
+
+  // ================== Xác thực OTP ==================
+  $('btn-otp').onclick = async () => {
+    const m = $('otp-msg');
+    if (Date.now() < fails.lockUntil) return msg(m, 'Tạm khóa. Vui lòng chờ.', 'warn');
+    const u = users.get(pending?.email);
+    if (!u) return show('s-login');
+    const step = await checkTotp(u.secret, otpCode());
+    if (step < 0 || step <= u.lastStep) { // chống dùng lại mã
+      clearOtp();
+      return failed(m, step < 0 ? 'Mã không đúng.' : 'Mã này đã được dùng.');
+    }
+    u.lastStep = step;
+    fails = { n: 0, lockUntil: 0 };
+    pending = { ...pending, stage: 'consent' };
+    // Nếu đã chọn "tin cậy thiết bị" thì bỏ qua màn hình cấp quyền
+    $('consent-user').textContent = u.name;
+    $('consent-email').textContent = pending.email;
+    $('consent-avatar').textContent = u.name.trim().split(/\s+/).pop()[0].toUpperCase();
+    $('consent-remember').checked = consentRemember;
+    show('s-consent');
+  };
+  $('link-trust').onclick = () => { trustDevice = !trustDevice; $('link-trust').textContent = trustDevice ? 'Đã tin cậy thiết bị ✓' : 'Tin cậy thiết bị này 30 ngày'; };
+
+  // ================== Cấp quyền ==================
+  $('btn-allow').onclick = () => {
+    consentRemember = $('consent-remember').checked;
+    const u = users.get(pending.email);
+    session = { email: pending.email, name: u.name, last: Date.now() };
+    pending = null;
+    showDone(`Đã cấp quyền cho ${APP_NAME}`, `Bạn sẽ được chuyển về ứng dụng trong giây lát.`);
+    setTimeout(() => { $('acc-name').textContent = u.name; $('acc-email').textContent = session.email; $('acc-device').textContent = navigator.userAgentData?.platform || 'Trình duyệt'; show('s-account'); }, 1400);
+  };
+  $('btn-deny').onclick = () => { pending = null; msg($('login-msg'), 'Bạn đã từ chối cấp quyền. Không có dữ liệu nào được chia sẻ.', 'warn'); show('s-login'); };
+  function showDone(title, sub) { $('done-title').textContent = title; $('done-sub').textContent = sub; show('s-done'); }
+  $('btn-to-account').onclick = () => { if (session) { $('acc-name').textContent = session.name; $('acc-email').textContent = session.email; show('s-account'); } else show('s-login'); };
+
+  // ================== Quên mật khẩu ==================
+  $('btn-forgot').onclick = () => {
+    const e = $('forgot-email').value.trim().toLowerCase(), m = $('forgot-msg');
+    if (!validEmail(e)) { markInvalid('forgot-email'); return msg(m, 'Email không hợp lệ.'); }
+    // Luôn hiển thị cùng thông báo để không lộ email đã đăng ký
+    msg(m, 'Nếu email tồn tại, liên kết đặt lại đã được gửi. Kiểm tra cả thư rác.', 'ok');
+  };
+
+  // ================== Đăng xuất ==================
+  $('btn-logout').onclick = () => { session = null; show('s-login'); msg($('login-msg'), 'Bạn đã đăng xuất.', 'ok'); };
+  $('btn-signout-all').onclick = () => { session = null; show('s-login'); msg($('login-msg'), 'Đã đăng xuất khỏi mọi thiết bị.', 'ok'); };
+
+  // Enter để gửi OTP / cấp quyền từ bàn phím
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && $('s-setup').classList.contains('active')) $('btn-setup').click();
+    if (e.key === 'Enter' && $('s-register').classList.contains('active') && e.target.tagName === 'INPUT') $('btn-register').click();
+  });
+
+  show('s-login');
+})();
+</script>
+</body>
+</html>
