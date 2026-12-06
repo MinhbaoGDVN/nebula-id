@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Nebula ID · Đăng nhập</title>
+<style>
+  :root { --bg:#eef1f8; --card:#fff; --text:#1e1b2e; --muted:#6b6880; --line:#d6d9e6; --accent:#7c3aed; --accent2:#ec4899; --ok:#0f9d58; --err:#dc2626; --input:#f8f7fc; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#15121f; --card:#1f1b2e; --text:#f1eefc; --muted:#a9a3c4; --line:#3a3553; --accent:#a78bfa; --accent2:#f472b6; --ok:#34d399; --err:#f87171; --input:#171425; }
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; min-height:100vh; font-family:ui-rounded,"Nunito",system-ui,-apple-system,Roboto,sans-serif; background:radial-gradient(1200px 500px at 50% -10%,rgba(124,58,237,.18),transparent),var(--bg); color:var(--text); display:flex; flex-direction:column; align-items:center; padding:40px 16px; }
+  .brand { display:flex; align-items:center; gap:10px; font-weight:700; font-size:1.05rem; margin-bottom:24px; width:100%; max-width:420px; }
+  .dot { width:26px; height:26px; border-radius:50%; background:conic-gradient(from 200deg,var(--accent),var(--accent2),#f59e0b,var(--accent)); }
+  .card { width:100%; max-width:420px; background:var(--card); border:1px solid var(--line); border-radius:22px; padding:36px 32px; box-shadow:0 18px 40px -18px rgba(76,29,149,.35); }
+  h1 { font-size:1.5rem; margin:0 0 6px; }
+  .sub { color:var(--muted); font-size:.92rem; margin:0 0 20px; line-height:1.5; }
+  label { display:block; font-size:.85rem; font-weight:600; margin:14px 0 6px; }
+  input { width:100%; height:44px; padding:0 14px; border:1px solid var(--line); border-radius:12px; background:var(--input); color:var(--text); font-size:1rem; }
+  input:focus { outline:none; border-color:var(--accent); box-shadow:0 0 0 4px rgba(124,58,237,.18); }
+  input.code { letter-spacing:.35em; text-align:center; font-size:1.3rem; font-variant-numeric:tabular-nums; }
+  .btn { width:100%; height:46px; margin-top:22px; border:0; border-radius:999px; background:linear-gradient(135deg,var(--accent),var(--accent2)); color:#fff; font-size:1rem; font-weight:600; cursor:pointer; }
+  .btn:disabled { opacity:.55; cursor:not-allowed; }
+  .btn.ghost { background:var(--card); color:var(--text); border:1px solid var(--line); }
+  .msg { min-height:1.3em; font-size:.88rem; margin-top:12px; }
+  .msg.err { color:var(--err); } .msg.ok { color:var(--ok); }
+  .secret { font-family:ui-monospace,Menlo,Consolas,monospace; background:var(--input); border:1px dashed var(--line); padding:12px; border-radius:12px; word-break:break-all; font-size:.95rem; }
+  .links { display:flex; justify-content:space-between; gap:12px; margin-top:18px; font-size:.85rem; flex-wrap:wrap; }
+  a { color:var(--accent); cursor:pointer; text-decoration:none; }
+  a:hover { text-decoration:underline; }
+  .step { display:none; } .step.active { display:block; }
+  .hint { font-size:.8rem; color:var(--muted); margin-top:6px; }
+  .user { font-weight:600; }
+  .footer { margin-top:24px; font-size:.8rem; color:var(--muted); display:flex; gap:14px; flex-wrap:wrap; justify-content:center; }
+</style>
+</head>
+<body>
+<div class="brand"><div class="dot"></div><span>Nebula ID</span></div>
+
+<main class="card">
+
+  <!-- Đăng nhập -->
+  <section id="s-login" class="step active">
+    <h1>Đăng nhập</h1>
+    <p class="sub">Dùng tài khoản Nebula ID để tiếp tục.</p>
+    <form id="f-login">
+      <label for="l-email">Email</label>
+      <input id="l-email" type="email" autocomplete="username" required>
+      <label for="l-pass">Mật khẩu</label>
+      <input id="l-pass" type="password" autocomplete="current-password" required>
+      <button class="btn" type="submit" id="btn-login">Tiếp tục</button>
+      <div class="msg" id="login-msg"></div>
+    </form>
+    <div class="links"><a data-go="s-register">Tạo tài khoản mới</a><a data-go="s-help">Trợ giúp</a></div>
+  </section>
+
+  <!-- Xác thực 2 bước -->
+  <section id="s-otp" class="step">
+    <h1>Xác thực 2 bước</h1>
+    <p class="sub">Nhập mã 6 số từ ứng dụng xác thực.</p>
+    <form id="f-otp">
+      <input id="o-code" class="code" inputmode="numeric" maxlength="6" autocomplete="one-time-code" required>
+      <button class="btn" type="submit" id="btn-otp">Xác minh</button>
+      <div class="msg" id="otp-msg"></div>
+    </form>
+    <div class="links"><a data-go="s-login">← Quay lại</a></div>
+  </section>
+
+  <!-- Đăng ký -->
+  <section id="s-register" class="step">
+    <h1>Tạo tài khoản</h1>
+    <p class="sub">Mật khẩu tối thiểu 12 ký tự. Bạn sẽ được yêu cầu bật xác thực 2 bước ngay sau khi tạo.</p>
+    <form id="f-register">
+      <label for="r-name">Họ và tên</label>
+      <input id="r-name" autocomplete="name" required maxlength="100">
+      <label for="r-email">Email</label>
+      <input id="r-email" type="email" autocomplete="email" required>
+      <label for="r-pass">Mật khẩu</label>
+      <input id="r-pass" type="password" autocomplete="new-password" minlength="12" required>
+      <button class="btn" type="submit" id="btn-register">Tạo tài khoản</button>
+      <div class="msg" id="reg-msg"></div>
+    </form>
+    <div class="links"><a data-go="s-login">Đã có tài khoản? Đăng nhập</a></div>
+  </section>
+
+  <!-- Bật 2FA sau đăng ký -->
+  <section id="s-setup" class="step">
+    <h1>Bật xác thực 2 bước</h1>
+    <p class="sub">Trong ứng dụng xác thực (Google Authenticator, Authy, 1Password…), chọn thêm khóa thiết lập và nhập khóa này:</p>
+    <div class="secret" id="setup-key"></div>
+    <div class="hint">Lưu khóa này an toàn. Đây là cách duy nhất để khôi phục nếu mất điện thoại.</div>
+    <form id="f-setup">
+      <label for="s-code">Mã 6 số để xác nhận</label>
+      <input id="s-code" class="code" inputmode="numeric" maxlength="6" autocomplete="one-time-code" required>
+      <button class="btn" type="submit" id="btn-setup">Xác nhận và bật</button>
+      <div class="msg" id="setup-msg"></div>
+    </form>
+  </section>
+
+  <!-- Tài khoản -->
+  <section id="s-account" class="step">
+    <h1>Xin chào, <span id="acc-name" class="user"></span></h1>
+    <p class="sub" id="acc-email"></p>
+    <p class="sub">Xác thực 2 bước: <b>Đang bật</b></p>
+    <button class="btn ghost" id="btn-logout">Đăng xuất</button>
+  </section>
+
+  <!-- Trợ giúp -->
+  <section id="s-help" class="step">
+    <h1>Trợ giúp</h1>
+    <p class="sub"><b>Quên mật khẩu?</b> Hiện chưa có chức năng tự đặt lại. Liên hệ quản trị viên của dịch vụ.</p>
+    <p class="sub"><b>Mất điện thoại có 2FA?</b> Dùng khóa thiết lập đã lưu để thêm lại vào ứng dụng xác thực mới.</p>
+    <p class="sub"><b>Mã không đúng?</b> Kiểm tra đồng hồ điện thoại đã đặt tự động. Mã chỉ có hiệu lực trong 30 giây.</p>
+    <div class="links"><a data-go="s-login">← Quay lại đăng nhập</a></div>
+  </section>
+
+</main>
+
+<div class="footer">
+  <a data-go="s-help">Trợ giúp</a>
+  <a href="/healthz" target="_blank" rel="noopener">Trạng thái dịch vụ</a>
+</div>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const api = async (path, body, method = 'POST') => {
+    const r = await fetch(path, {
+      method,
+      credentials: 'same-origin',
+      headers: { 'Content-Type': 'application/json' },
+      body: method === 'GET' ? undefined : JSON.stringify(body || {})
+    });
+    let data = {}; try { data = await r.json(); } catch (_) {}
+    return { ok: r.ok, status: r.status, data };
+  };
+  const msg = (el, text, type = 'err') => { el.textContent = text; el.className = 'msg ' + type; };
+  const show = id => {
+    document.querySelectorAll('.step').forEach(s => s.classList.remove('active'));
+    $(id).classList.add('active');
+    const f = $(id).querySelector('input'); if (f) setTimeout(() => f.focus(), 50);
+  };
+  document.querySelectorAll('[data-go]').forEach(a => a.onclick = () => show(a.dataset.go));
+
+  // Sau khi đăng nhập: nếu có ?next= (luồng OAuth) thì quay lại đó, không thì hiện tài khoản
+  const next = new URLSearchParams(location.search).get('next');
+  const safeNext = next && next.startsWith(location.origin + '/oauth/authorize') ? next : null;
+  const finishLogin = user => {
+    if (safeNext) return location.href = safeNext;
+    $('acc-name').textContent = user.name;
+    $('acc-email').textContent = user.email;
+    show('s-account');
+  };
+  let pendingEmail = '';
+  let mfaToken = '';
+
+  // Kiểm tra phiên sẵn có
+  api('/v1/me', null, 'GET').then(r => { if (r.ok) finishLogin(r.data.user); });
+
+  // Đăng ký
+  $('f-register').onsubmit = async e => {
+    e.preventDefault();
+    const m = $('reg-msg'), btn = $('btn-register');
+    btn.disabled = true;
+    const r = await api('/v1/auth/register', {
+      name: $('r-name').value.trim(), email: $('r-email').value.trim(), password: $('r-pass').value
+    });
+    btn.disabled = false;
+    if (!r.ok) {
+      const map = { email_taken: 'Email này đã được đăng ký.', weak_password: 'Mật khẩu cần 12 ký tự trở lên.', invalid_input: 'Thông tin chưa hợp lệ.' };
+      return msg(m, map[r.data.error] || 'Không tạo được tài khoản. Thử lại sau.');
+    }
+    pendingEmail = r.data.user.email;
+    $('setup-key').textContent = r.data.totp_setup_key;
+    show('s-setup');
+  };
+
+  // Xác nhận bật 2FA
+  $('f-setup').onsubmit = async e => {
+    e.preventDefault();
+    const m = $('setup-msg');
+    const r = await api('/v1/auth/2fa/enable', { email: pendingEmail, code: $('s-code').value.trim() });
+    if (!r.ok) return msg(m, 'Mã chưa đúng. Kiểm tra đồng hồ điện thoại và thử lại.');
+    msg(m, 'Đã bật xác thực 2 bước. Hãy đăng nhập.', 'ok');
+    setTimeout(() => { $('l-email').value = pendingEmail; show('s-login'); msg($('login-msg'), 'Tài khoản đã sẵn sàng.', 'ok'); }, 900);
+  };
+
+  // Đăng nhập bước 1
+  $('f-login').onsubmit = async e => {
+    e.preventDefault();
+    const m = $('login-msg'), btn = $('btn-login');
+    btn.disabled = true;
+    const r = await api('/v1/auth/login', { email: $('l-email').value.trim(), password: $('l-pass').value });
+    btn.disabled = false;
+    $('l-pass').value = '';
+    if (r.status === 423) return msg(m, 'Tài khoản tạm khóa do nhập sai nhiều lần. Thử lại sau 15 phút.');
+    if (r.status === 429) return msg(m, 'Bạn thử quá nhiều lần. Vui lòng chờ một lát.');
+    if (r.status === 403 && r.data.error === 'mfa_setup_required') {
+      return msg(m, 'Tài khoản chưa bật xác thực 2 bước. Hãy liên hệ quản trị viên hoặc tạo tài khoản mới.');
+    }
+    if (!r.ok) return msg(m, 'Email hoặc mật khẩu không đúng.');
+    pendingEmail = $('l-email').value.trim();
+    mfaToken = r.data.mfa_token;
+    $('o-code').value = '';
+    show('s-otp');
+  };
+
+  // Đăng nhập bước 2: OTP
+  $('f-otp').onsubmit = async e => {
+    e.preventDefault();
+    const m = $('otp-msg'), btn = $('btn-otp');
+    btn.disabled = true;
+    const r = await api('/v1/auth/2fa/verify', { mfa_token: mfaToken, code: $('o-code').value.trim() });
+    btn.disabled = false;
+    if (!r.ok) {
+      $('o-code').value = '';
+      return msg(m, r.status === 401 && r.data.error === 'invalid_mfa_token' ? 'Phiên xác thực đã hết hạn. Đăng nhập lại.' : 'Mã không đúng hoặc đã dùng.');
+    }
+    finishLogin(r.data.user);
+  };
+  $('o-code').addEventListener('input', e => { e.target.value = e.target.value.replace(/\D/g, '').slice(0, 6); if (e.target.value.length === 6) $('f-otp').requestSubmit(); });
+  $('s-code').addEventListener('input', e => { e.target.value = e.target.value.replace(/\D/g, '').slice(0, 6); });
+
+  // Đăng xuất
+  $('btn-logout').onclick = async () => {
+    await api('/v1/auth/logout', {});
+    $('l-pass').value = '';
+    show('s-login');
+    msg($('login-msg'), 'Bạn đã đăng xuất.', 'ok');
+  };
+})();
+</script>
+</body>
+</html>
