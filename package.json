@@ -4,15 +4,14 @@
   "private": true,
   "type": "module",
   "main": "api/index.js",
+  "license": "MIT",
+  "engines": { "node": ">=20" },
   "scripts": {
+    "dev": "node src/server.js",
     "check": "node --check src/server.js && node --check src/db.js && node --check src/crypto.js && node --check api/index.js",
-    ,
+    "test": "node --test test/crypto.test.js",
     "migrate": "node scripts/migrate.js",
-    "client": "node scripts/create-client.js",
-    "dev": "node src/server.js"
-  },
-  "engines": {
-    "node": ">=20"
+    "client": "node scripts/create-client.js"
   },
   "dependencies": {
     "argon2": "^0.41.1",
